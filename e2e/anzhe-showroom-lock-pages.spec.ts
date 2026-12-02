@@ -120,7 +120,7 @@ test("renders one model heading and switches language on the same model", async 
   expect(await page.locator(".model-plate img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   const plate = await page.locator(".model-plate").boundingBox();
   const name = await page.locator(".model-name").boundingBox();
-  expect(plate!.x + plate!.width).toBeLessThan(name!.x);
+  expect(name!.x + name!.width).toBeLessThan(plate!.x);
   await expect(page.locator(".model-actions .studio-button")).toBeInViewport();
   await assertHeaderFits(page);
   await page.screenshot({ path: testInfo.outputPath("v37j-p16-desktop.png") });
@@ -132,6 +132,9 @@ test("renders one model heading and switches language on the same model", async 
   await page.getByRole("link", { name: "英语", exact: true }).click();
   await expect(page).toHaveURL(origin + "/en/lock/v37j-p16/");
   await expect(heading).toHaveText("V37J-P16 Palm Vein Digital Lock — RM2,360 Installation included");
+  const englishPlate = await page.locator(".model-plate").boundingBox();
+  const englishName = await page.locator(".model-name").boundingBox();
+  expect(englishPlate!.x + englishPlate!.width).toBeLessThan(englishName!.x);
   await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", page.url());
   await page.locator("[data-lang-trigger]").click();
   await page.getByRole("link", { name: "Malay", exact: true }).click();
@@ -236,6 +239,19 @@ test("dismisses the menu on selection, Escape and outside clicks on a category p
 test.describe("without JavaScript at mobile widths", () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 }, hasTouch: true });
 
+  test("renders both GP08 panels from one original photo and announces the product once", async ({ page }) => {
+    await page.goto(origin + "/zh/lock/gp08/");
+    const photo = page.locator("#product-photo");
+    const primary = photo.getByRole("img", { name: "ANZHE GP08 · 产品图" });
+    const secondary = photo.locator('img[aria-hidden="true"]');
+    await expect(primary).toBeVisible();
+    await expect(secondary).toBeVisible();
+    await expect(secondary).toHaveAttribute("alt", "");
+    await expect(primary).toHaveAttribute("src", "/assets/p-gp08.webp");
+    await expect(secondary).toHaveAttribute("src", "/assets/p-gp08.webp");
+    await expect(photo.locator("figcaption")).toContainText("352 × 70 × 26.9 mm");
+  });
+
   test("opens the native language menu and follows the matching document", async ({ page }) => {
     for (const path of ["/", "/lock/f8/", "/lock/feature/palm-vein/"]) {
       await page.goto(origin + "/zh" + path);
@@ -287,7 +303,7 @@ test.describe("without JavaScript at mobile widths", () => {
   test("uses the home door fit guide on model pages in all three languages", async ({ page }) => {
     const guide = page.locator("#installation");
     const guideContent = () => guide.evaluate(section => ({
-      text: Array.from(section.querySelectorAll("[data-t]"), el => el.textContent),
+      text: Array.from(section.querySelectorAll('[data-t]:not([data-t="mainInstallService"])'), el => el.textContent),
       images: Array.from(section.querySelectorAll("img"), img => ({
         path: new URL(img.src).pathname,
         alt: img.alt,
@@ -299,6 +315,9 @@ test.describe("without JavaScript at mobile widths", () => {
     for (const language of languages) {
       await page.goto(`${origin}/${language}/#installation`);
       await expect(guide.locator("img")).toHaveCount(2);
+      if (language === "zh") {
+        await expect(guide.locator("[data-main-service]")).toHaveAttribute("href", "https://flashcast.com.my/zh/services/digital-lock");
+      }
       const home = await guideContent();
       await page.goto(`${origin}/${language}/lock/f8/#installation`);
       await expect(guide.getByRole("heading")).toBeInViewport();
@@ -438,17 +457,18 @@ test("keeps home category links next to the filters and leaves room for the mode
       await expect(navigation.locator(`a[href="/${language}/lock/${slug}/"]`)).toBeVisible();
     }
     await page.waitForFunction(() => window.showroomInteractive);
-    const layout = await page.locator("#collection").evaluate(section => {
+    const layout = await page.locator("#collection").evaluate((section, language) => {
       const bounds = (selector: string) => section.querySelector(selector)!.getBoundingClientRect();
       const links = [...section.querySelectorAll("[data-lock-category-links] a")].map(link => link.getBoundingClientRect());
       return {
-        afterHeading: Math.min(...links.map(link => link.top)) - bounds(".catalog-heading").bottom,
+        afterHeading: Math.min(...links.map(link => link.top)) - bounds(language === "zh" ? ".collection-editions" : ".catalog-heading").bottom,
         beforeFilters: bounds(".dir-filterbar").top - Math.max(...links.map(link => link.bottom)),
         readerHeight: bounds(".dir-reading").height,
       };
-    });
+    }, language);
     expect(layout.afterHeading).toBeGreaterThanOrEqual(0);
-    expect(layout.afterHeading).toBeLessThanOrEqual(24);
+    // The Chinese edition rail ends with a 24px group gap before the navigation's 12px margin.
+    expect(layout.afterHeading).toBeLessThanOrEqual(language === "zh" ? 36 : 24);
     expect(layout.beforeFilters).toBeGreaterThanOrEqual(0);
     expect(layout.beforeFilters).toBeLessThanOrEqual(24);
     expect(layout.readerHeight).toBeGreaterThan(100);

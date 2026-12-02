@@ -25,6 +25,12 @@ async function serveShowroom(page: Page, beforeAsset?: (path: string) => Promise
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce" });
 
+async function expandMobileDirectory(page: Page) {
+  const disclosure = page.getByRole("button", { name: "查看其余 13 款" });
+  await disclosure.tap();
+  await expect(page.locator(".olive-directory-toggle")).toHaveAttribute("aria-expanded", "true");
+}
+
 test("shows all four navigation entries with a separate text-only return on a narrow phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await serveShowroom(page);
@@ -157,6 +163,7 @@ test("keeps contact available through the model index and footer, yielding to an
     }
   }
 
+  await expandMobileDirectory(page);
   await page.locator('[data-dir-card="f8"]').tap();
   const details = page.locator("#details");
   await expect(details).toBeVisible();
@@ -279,6 +286,7 @@ for (const section of ["hero", "specifications", "installation"]) {
       await expect(sheets).toHaveCount(0);
       if (section === "installation") expect(Math.abs((await installation.boundingBox())!.y - originalTop)).toBeLessThan(2);
       await expect(page.locator("#directory")).toBeVisible();
+      await expandMobileDirectory(page);
       await page.locator('[data-dir-card="f8"]').click();
       await expect(page.locator("#details")).toBeVisible();
     } finally {
@@ -294,6 +302,7 @@ for (const selector of ['[data-dir-card="f8"]', '[data-show-featured]']) {
     const opener = page.locator(selector);
     const dialog = page.locator("#details");
     const back = dialog.locator("[data-dir-back]");
+    if (selector === '[data-dir-card="f8"]') await expandMobileDirectory(page);
     await opener.tap();
     await expect(dialog).toBeFocused();
     await expect(back).toHaveCSS("outline-style", "none");

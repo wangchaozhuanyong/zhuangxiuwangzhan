@@ -1,0 +1,216 @@
+body[data-theme="olive"] {
+  --body: Studio, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "Times New Roman", serif;
+  --gutter: clamp(22px, 5.1vw, 92px);
+  --olive: var(--accent);
+  --brick: var(--accent);
+  --public-section-space-start: clamp(46px, 6vw, 90px);
+  --public-section-space-end: clamp(46px, 6vw, 90px);
+  background: var(--paper); color: var(--ink);
+  --display: var(--serif); --paper: #f4f1e7; --stage: #e2e2d2; --surface: #faf8ef; --ink: #252c1f; --muted: #58604f;
+  --rule: #b6b9a4; --accent: #4b5835; --night: #2e3929; --gold: #e1d3a4;
+  --cover: url('art/olive-catalog-studio.webp?v=8ae55d97bfda'); --cover-two: url('art/material-travertine.webp?v=914ca4a2a5a5');
+}
+body[data-theme="olive"] .wrap { width: min(100%,1640px); }
+body[data-theme="olive"] .mast { z-index: 10; position: relative; background: var(--surface); border-color: var(--rule); }
+body[data-theme="olive"] .mast-inner { min-height: 66px; }
+body[data-theme="olive"] .brand { width: clamp(112px, 10vw, 152px); }
+body[data-theme="olive"] .site-nav :is(a,button) { font-weight: 500; color: var(--ink); letter-spacing: .025em; }
+body[data-theme="olive"] .mast :is(.language-selector--header,.ct-wa,.ct-call) { border-radius: 0; box-shadow: none; }
+body[data-theme="olive"] .mast .language-selector--header { border-color: transparent; background: none; color: var(--ink); }
+body[data-theme="olive"] .mast .language-selector--header svg { color: currentColor; }
+body[data-theme="olive"] .mast .ct-wa { background: var(--night); color: #faf7ee; border: 0; }
+body[data-theme="olive"] .mast .ct-call { border-color: var(--rule); color: var(--ink); }
+body[data-theme="olive"] .mast { background: var(--night); border-color: #ffffff34; }
+body[data-theme="olive"] .mast :is(.site-nav a,.site-nav button,.language-selector--header,.ct-call,.mast-return) { color: #f4f0e6; }
+body[data-theme="olive"] .mast .brand img { filter: grayscale(1) invert(1); mix-blend-mode: screen; }
+body[data-theme="olive"] .mast .ct-wa { background: var(--gold); color: var(--night); }
+body[data-theme="olive"] .mast .ct-call { border-color:#ffffff49; }
+body[data-theme="olive"] .mast .ct-call:hover { background: var(--stage); color: var(--ink); }
+body[data-theme="olive"] .mast .lang-dropdown { border-radius: 2px; }
+body[data-theme="olive"] .mast .lang-option[aria-current="page"] { background: var(--stage); color: var(--ink); }
+body[data-theme="olive"] :is(button,a,summary,select):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+body[data-theme="olive"] :is(.catalog-heading h2,.compare-copy h2,.lf-head h2,.fit-guide__head h2,.ct-advisor h2,.model-reading h2,.model-comparison h2,.model-specs-heading h2) {
+  font-family: var(--display); font-weight: 540; letter-spacing: -.048em; line-height: 1.18;
+}
+body[data-theme="olive"] .spec-group[data-spec-group="build"] { border-radius:0; background:var(--stage); border-color:var(--rule); }
+
+/* Film, catalogue index and installation sections keep the live controls. */
+body[data-theme="olive"] #installation { border:0; background:var(--surface); padding-block:var(--public-section-space-start); }
+body[data-theme="olive"] .fit-guide { padding-inline:var(--gutter); padding-block:0; border:none; border-radius:0; background:transparent; box-shadow:none; }
+body[data-theme="olive"] .fit-guide__head { border-color:var(--rule); }
+body[data-theme="olive"] .fit-guide__head h2 { font-size:clamp(28px,3.6vw,55px); }
+body[data-theme="olive"] .fit-guide__area { border:0; border-radius:0; color:var(--accent); background:var(--stage); }
+body[data-theme="olive"] .fit-guide__photos figure { border:0; border-radius:0; background:var(--paper); box-shadow:none; }
+body[data-theme="olive"] .fit-guide__photos img { border-radius:0; box-shadow:none; }
+body[data-theme="olive"] .fit-guide__photos figcaption > span { background:transparent; padding:0; border-radius:0; color:var(--accent); }
+body[data-theme="olive"] .fit-guide__footer { border:0; border-top:1px solid var(--rule); border-radius:0; padding:18px 0 0; background:transparent; }
+body[data-theme="olive"] .fit-guide__notes p { color:var(--muted); }
+body[data-theme="olive"] .fit-guide__footer .studio-button { border-radius:0; background:var(--night); color:#fff; box-shadow:none; }
+body[data-theme="olive"] .ct-section { background:var(--night); color:#faf8f1; }
+body[data-theme="olive"] .ct-company { color:var(--gold); letter-spacing:.14em; }
+body[data-theme="olive"] .ct-advisor :is(.ct-intro,dt) { color:#e3dfd5; }
+body[data-theme="olive"] .ct-office { background:var(--paper); color:var(--ink); }
+body[data-theme="olive"] .ct-office address { color:inherit; }
+body[data-theme="olive"] .ct-office :is(dt,dd > span,.ct-directions > p) { color:var(--muted); }
+body[data-theme="olive"] .ct-office .ct-directions a { color:var(--accent); }
+body[data-theme="olive"] .ct-advisor h2 { font-size:clamp(28px,3.6vw,55px); }
+body[data-theme="olive"] .ct-actions .ct-primary { color:var(--night); background:var(--gold); }
+body[data-theme="olive"] .ct-other { border-color:#ffffff46; }
+body[data-theme="olive"] .ct-office :is(.ct-hours,.ct-directions) { border-color:var(--rule); }
+body[data-theme="olive"] .site-footer { background:var(--night); color:#eeeae2; border-color:#ffffff30; }
+body[data-theme="olive"] .site-footer .wrap { min-height:70px; padding-block:12px; }
+body[data-theme="olive"] .site-footer b { color:var(--gold); }
+@media(max-width:900px) {
+  body[data-theme="olive"] .mast-contact .ct-call { display:none; }
+}
+@media(max-width:760px) {
+  body[data-theme="olive"] { --gutter:clamp(18px,4.8vw,36px); --public-section-space-start:38px; --public-section-space-end:38px; }
+  body[data-theme="olive"] .fit-guide__photos figure { padding:10px; }
+  body[data-theme="olive"] .fit-guide__head { padding-bottom:15px; }
+  body[data-theme="olive"] .fit-guide__footer { align-items:flex-start; }
+  body[data-theme="olive"] .site-footer .wrap { min-height:54px; }
+}
+@media(max-width:700px) {
+  body[data-theme="olive"] .mast-inner { min-height:0; }
+  body[data-theme="olive"] .mast .brand { width:105px; }
+  body[data-theme="olive"] .mast .site-nav { border-top-color:#ffffff38; }
+}
+
+body[data-theme="olive"],
+body[data-theme="olive"] :where([data-surface="paper"], .ct-office, .compare-samples figcaption, .ac-catalog) {
+  --surface-bg: var(--paper);
+  --surface-ink: var(--ink);
+  --surface-muted: var(--muted);
+  --surface-link: var(--accent);
+  color-scheme: light;
+}
+body[data-theme="olive"] :where([data-surface="night"], .o-entry, .edition-cover, #compare, #contact, .mast, .site-footer) {
+  --surface-bg: var(--night);
+  --surface-ink: #faf8ee;
+  --surface-muted: #e3dfcf;
+  --surface-link: var(--gold);
+}
+/* Solid inset cards can derive ink from the actual fill. Older engines keep
+   the explicit paper/night pair above. Link underlines and font weights carry
+   the hierarchy even on a mid-tone card where only one ink is readable. */
+@supports (color: contrast-color(white)) {
+  body[data-theme="olive"] [data-surface="auto"] {
+    --surface-ink: contrast-color(var(--surface-bg));
+    --surface-muted: var(--surface-ink);
+    --surface-link: var(--surface-ink);
+  }
+}
+/* Set these at the boundary: nested cards and newly added plain text follow it. */
+body[data-theme="olive"] :is([data-surface], #contact, .ct-office, #compare, .compare-samples figcaption) {
+  background-color: var(--surface-bg);
+  color: var(--surface-ink);
+}
+body[data-theme="olive"] #contact address { color: inherit; }
+body[data-theme="olive"] #contact :is(.ct-intro, dt, .ct-hours dd > span, .ct-directions > p) {
+  color: var(--surface-muted);
+}
+body[data-theme="olive"] #contact :is(.ct-company, .ct-directions a, .ct-wechat summary) {
+  color: var(--surface-link);
+}
+body[data-theme="olive"] #contact .ct-directions a:is(:hover, :focus-visible) {
+  color: var(--surface-ink);
+  text-decoration-thickness: 2px;
+}
+body[data-theme="olive"] #contact .ct-primary:is(:hover, :focus-visible) {
+  color: var(--night);
+  background: var(--surface-ink);
+}
+body[data-theme="olive"] #compare .compare-samples figcaption { --surface-bg: var(--surface); }
+body[data-theme="olive"] #compare .compare-samples figcaption span { color: var(--surface-muted); }
+body[data-theme="olive"] #compare :is(.compare-copy > p, .compare-gap) { color: var(--surface-muted); }
+
+/* Give native selection both paints, including when a range crosses opposite
+   surfaces. Do not depend on an OS accent or a translucent highlight. */
+body[data-theme="olive"]::selection,
+body[data-theme="olive"] ::selection {
+  color: #fff;
+  background-color: #35452e;
+  text-shadow: none;
+}
+
+/* A dropdown and a dialog each establish their own ink, independent of the page behind them. */
+body[data-theme="olive"] :is(.mast, .site-footer) {
+  --surface-bg: #293323;
+  --surface-ink: #fffcef;
+  --surface-muted: #e4ddc6;
+  --surface-link: #f2dfa6;
+  color: var(--surface-ink);
+  background-color: var(--surface-bg);
+}
+body[data-theme="olive"] .mast :is(.site-nav a, .site-nav button, .mast-return, .language-selector--header, .ct-call), body[data-theme="olive"] .site-footer :is(span, a) { color: var(--surface-ink); }
+body[data-theme="olive"] .site-footer b { color: var(--surface-link); }
+body[data-theme="olive"] .mast .ct-wa { color: #26301f; background: #e6d8ab; }
+body[data-theme="olive"] .mast .ct-wa:is(:hover, :focus-visible, :active) { color: #1e2818; background: #f4e7bf; }
+body[data-theme="olive"] .mast :is(.site-nav a, .site-nav button, .mast-return, .language-selector--header, .ct-call):is(:hover, :focus-visible, :active), body[data-theme="olive"] .mast .lang-switch[open] .language-selector--header {
+  color: var(--surface-ink);
+  background-color: #3f4c36;
+}
+body[data-theme="olive"] .site-footer a:is(:hover, :focus-visible, :active) { color: var(--surface-link); }
+
+/* The language list, including the labels next to language codes, sits on paper. */
+body[data-theme="olive"] :is(.mast .lang-dropdown, .fc-contact-panel, .lf-dialog, #model-picker, #details, #panel) {
+  --surface-bg: #faf8ef;
+  --surface-ink: #252c1f;
+  --surface-muted: #48513f;
+  --surface-link: #36492b;
+}
+body[data-theme="olive"] .mast .lang-dropdown { background: var(--surface-bg); }
+body[data-theme="olive"] .mast .lang-option { color: var(--surface-ink); background: transparent; }
+body[data-theme="olive"] .mast .lang-code { color: var(--surface-muted); background: #f5f4e9; border-color: #929983; }
+body[data-theme="olive"] .mast .lang-option:is([aria-current="page"], :hover, :focus-visible, :active) {
+  color: var(--surface-ink);
+  background: #e2e5d3;
+}
+body[data-theme="olive"] .mast .lang-check { color: var(--surface-link); }
+
+/* The floating entry is independent from whichever photo or section is underneath. */
+body[data-theme="olive"] .fc-contact-entry { color: #293323; background: #f7f1df; border-color: #938868; }
+body[data-theme="olive"] .fc-contact-entry:is(:hover, :active) { color: #1f281a; background: #f2e8cc; }
+body[data-theme="olive"] .fc-contact-panel:is(dialog, [role="dialog"]) { color: var(--surface-ink); background: var(--surface-bg); }
+body[data-theme="olive"] .fc-contact-panel :is(.fc-contact-panel__close, .fc-contact-panel__description, .fc-contact-panel__note, figcaption, small) { color: var(--surface-muted); }
+body[data-theme="olive"] .fc-contact-panel :is(.fc-contact-panel__row, .fc-contact-panel__quote, .fc-contact-panel__wechat-id, summary) { color: var(--surface-ink); }
+body[data-theme="olive"] .fc-contact-panel :is(.fc-contact-panel__row, .fc-contact-panel__quote) > :last-child { color: var(--surface-link); }
+body[data-theme="olive"] .fc-contact-panel :is(.fc-contact-panel__copy, .fc-contact-panel__qr-original, .fc-contact-panel__qr-save) { color: var(--surface-link); }
+body[data-theme="olive"] .fc-contact-panel :is(.fc-contact-panel__row, .fc-contact-panel__quote, .fc-contact-panel__copy, .fc-contact-panel__close, summary):is(:hover, :focus-visible, :active) {
+  color: var(--surface-ink);
+  background: #e5e8d9;
+}
+body[data-theme="olive"] .fc-contact-panel :is(.fc-contact-panel__copy:disabled, .fc-contact-panel__qr-save[aria-disabled="true"]) {
+  color: #515844; background: #e6eadf; opacity: 1;
+}
+
+/* The comparative plate and film player have white-on-olive primary actions. */
+body[data-theme="olive"] #panel {
+  --pn-ink: var(--surface-ink); --pn-paper: var(--surface-bg);
+  --pn-muted: var(--surface-muted); --pn-olive: var(--surface-link); --pn-accent: #763a1f;
+}
+body[data-theme="olive"] :is(#model-picker, #details) {
+  --dir-ink: var(--surface-ink); --dir-paper: var(--surface-bg); --dir-muted: var(--surface-muted);
+}
+body[data-theme="olive"] .lf-dialog { background: var(--surface-bg); color: var(--surface-ink); }
+body[data-theme="olive"] .lf-dialog :is(.lf-counter, .lf-detail) { color: var(--surface-muted); }
+body[data-theme="olive"] .lf-dialog .lf-contact { background: var(--surface-link); color: #fffcef; }
+body[data-theme="olive"] .lf-dialog .lf-fail a { color: #73351e; text-decoration: underline; }
+body[data-theme="olive"] :is(.lf-switch, #details .dir-pager) button:disabled {
+  opacity: 1; color: #626852; background: #eeede3; border-color: #8f9585; border-style: dashed;
+}
+body[data-theme="olive"] #details .dir-pager button:disabled { border: 1px dashed #8f9585; }
+body[data-theme="olive"] :is(.lf-dialog, #details, #model-picker, #panel) :is(a, button, summary):not(:disabled):is(:hover, :active) { text-decoration: underline; text-underline-offset: .16em; }
+
+/* Use an inset focus line so its color is compared against the control’s own fill. */
+body[data-theme="olive"] :is(.mast, .site-footer, .fc-contact-stack, .fc-contact-panel, .lf-dialog, #model-picker, #details, #panel) :is(a, button, select, summary):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+/* Reserve the floating contact entry’s footprint beside footer navigation. */
+body[data-theme="olive"] .site-footer .wrap { padding-inline-end: max(var(--gutter), 9rem); }
+@media (max-width: 480px) {
+  body[data-theme="olive"] .site-footer .wrap { flex-wrap: wrap; justify-content: flex-start; gap: 7px 18px; }
+}
