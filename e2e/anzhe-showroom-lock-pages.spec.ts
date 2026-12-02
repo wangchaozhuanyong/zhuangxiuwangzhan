@@ -467,7 +467,8 @@ test("keeps home category links next to the filters and leaves room for the mode
       };
     }, language);
     expect(layout.afterHeading).toBeGreaterThanOrEqual(0);
-    expect(layout.afterHeading).toBeLessThanOrEqual(24);
+    // The Chinese edition rail ends with a 24px group gap before the navigation's 12px margin.
+    expect(layout.afterHeading).toBeLessThanOrEqual(language === "zh" ? 36 : 24);
     expect(layout.beforeFilters).toBeGreaterThanOrEqual(0);
     expect(layout.beforeFilters).toBeLessThanOrEqual(24);
     expect(layout.readerHeight).toBeGreaterThan(100);
