@@ -112,6 +112,9 @@ describe("ANZHE showroom on the independent hostname", () => {
     ["/showroom-fit.css", "/anzhe-showroom/showroom-fit.css"],
     ["/showroom-model.css", "/anzhe-showroom/showroom-model.css"],
     ["/showroom-category.css", "/anzhe-showroom/showroom-category.css"],
+    ["/olive/olive-shared.css", "/anzhe-showroom/olive/olive-shared.css"],
+    ["/olive/olive-home.css", "/anzhe-showroom/olive/olive-home.css"],
+    ["/olive/olive-model.css", "/anzhe-showroom/olive/olive-model.css"],
   ])("only caches %s as immutable when its content matches its fingerprint", async (path, assetPath) => {
     const body = "body{}";
     const hash = createHash("sha256").update(body).digest("hex").slice(0, 12);

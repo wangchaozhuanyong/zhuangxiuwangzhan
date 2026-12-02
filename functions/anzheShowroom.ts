@@ -12,6 +12,7 @@ type AssetBinding = { fetch: (request: Request) => Promise<Response> };
 const staticFiles = /^\/(?:assets\/[a-z\d][a-z\d-]*\.(?:webp|woff2)|assets\/film-0(?:37[7-9]|38[0-4])\.mp4|showroom-(?:boot|menu|updates|films|nav)\.js|showroom-(?:intro|fit|films|catalog|model|category)\.css|conversion-track\.js|catalog\.js|features\.js|strings\.js|(?:studio|directory|panels|contact|contact-float)\.(?:js|css)|robots\.txt|sitemap\.xml|llms\.txt|[a-fA-F0-9]{32}\.txt)$/;
 const sharedFiles = new Set(["/public-section-spacing.css", "/public-contact-entry.css",
   wechatContact.wechatQrUrl, wechatContact.wechatQrDownloadUrl.split("?")[0]]);
+const oliveFiles = /^\/olive\/(?:olive-(?:shared|home|model)\.css|olive-directory\.js|art\/(?:olive-(?:entry-door|inside-door|catalog-studio|slim-jamb|detail-oak)|material-(?:cement|travertine|walnut))\.webp)$/;
 const LOCK_SLUGS = "v37j-p16|p59j-pro|k16j-k19|q58j-k19|k19j|q8j|r10j-22|k26j-pro|t06j|a88-face-id|gp08|f8|g53-pro|g86f-pro|g5|g13|d10b";
 const TYPE_SLUGS = "entrance-door|interior-door|aluminium-door";
 const FEATURE_SLUGS = "face-recognition|palm-vein|video-intercom";
@@ -232,7 +233,7 @@ export async function serveAnzheShowroom(
       if (document) return document;
     }
   }
-  if (assetBinding && (staticFiles.test(url.pathname) || sharedFiles.has(url.pathname))) {
+  if (assetBinding && (staticFiles.test(url.pathname) || oliveFiles.test(url.pathname) || sharedFiles.has(url.pathname))) {
     const file = await serveStaticFile(request, assetBinding, url);
     if (file) return file;
   }

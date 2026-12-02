@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import { createContext, runInContext } from "node:vm";
 import { JSDOM } from "jsdom";
 import sharp from "sharp";
+import { renderOliveHome } from "./lib/anzhe-olive-home.mjs";
 import languageSelectorText from "../src/i18n/languageSelectorText.json" with { type: "json" };
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -691,8 +692,9 @@ function img(image, alt, options = {}) {
     options = { loading: options ? "eager" : "lazy", priority: options ? "high" : "low" };
   }
   const { sizes, loading = "lazy", priority = "low", smaller = image } = options;
+  const decoration = options.decorativeClass ? ` class="${escape(options.decorativeClass)}" aria-hidden="true"` : "";
   if (!sizes) {
-    return `<img src="${escape(image.path)}" width="${image.width}" height="${image.height}" alt="${escape(alt)}" loading="${loading}" decoding="async"${priority !== "low" ? ` fetchpriority="${priority}"` : ""}>`;
+    return `<img${decoration} src="${escape(image.path)}" width="${image.width}" height="${image.height}" alt="${escape(alt)}" loading="${loading}" decoding="async"${priority !== "low" ? ` fetchpriority="${priority}"` : ""}>`;
   }
   const variants = smaller.width < image.width ? [smaller, image] : [smaller];
   const srcset = variants.map(({ path, width }) => `${path} ${width}w`).join(", ");
@@ -771,7 +773,7 @@ function renderSchema(model, copy, lang, homeLabel) {
 
 const whatsappLink = message => "https://wa.me/601128853888?text=" + encodeURIComponent(message);
 
-function renderDoorFitGuide(words, photos, { assetPrefix = "", contactHref } = {}) {
+function renderDoorFitGuide(words, photos, { assetPrefix = "", contactHref, serviceHref } = {}) {
   const text = key => {
     const value = words[key];
     if (typeof value !== "string" || !value.trim()) throw new Error(`Missing door fit copy: ${key}`);
@@ -785,6 +787,10 @@ function renderDoorFitGuide(words, photos, { assetPrefix = "", contactHref } = {
           <figcaption><span aria-hidden="true">0${index + 1}</span><div><strong data-t="${title}">${text(title)}</strong><p data-t="${instructions}">${text(instructions)}</p></div></figcaption>
         </figure>`);
   const actionLabel = `<span data-t="consultFit">${text("consultFit")}</span><span aria-hidden="true">↗</span>`;
+  const priceNote = `<p data-t="priceNote">${text("priceNote")}</p>`;
+  const serviceNote = serviceHref
+    ? `<div class="fit-service-note">${priceNote}<a class="fit-service-link" data-main-service href="${escape(serviceHref)}"><span data-t="mainInstallService">${text("mainInstallService")}</span></a></div>`
+    : priceNote;
   // The home page can consult about a selected model or comparison. Detail pages have a fixed model.
   const action = contactHref
     ? `<a class="studio-button" href="${escape(contactHref)}" target="_blank" rel="noopener noreferrer">${actionLabel}</a>`
@@ -802,7 +808,7 @@ function renderDoorFitGuide(words, photos, { assetPrefix = "", contactHref } = {
       <div class="fit-guide__footer">
         <div class="fit-guide__notes">
           <p data-t="grille">${text("grille")}</p>
-          <p data-t="priceNote">${text("priceNote")}</p>
+          ${serviceNote}
         </div>
         ${action}
       </div>
@@ -832,6 +838,20 @@ function renderPage(model, lang, sources, catalog, shared, overrides, categories
   const url = absolute(pagePath(lang, model.id));
   const home = pagePath(lang);
   const imageAlt = `ANZHE ${model.name} · ${ui.photo}`;
+  const olive = lang === "zh";
+  const plateAttributes = olive
+    ? ` id="product-photo" data-model="${escape(model.name)}" data-shape="${model.imageInfo.width >= model.imageInfo.height ? "wide" : "tall"}"`
+    : "";
+  const plateImage = img(model.imageInfo, imageAlt, {
+    loading: "eager", priority: "high",
+    sizes: olive ? undefined : panelSizes(model.imageInfo), smaller: model.cardImage,
+  });
+  // The two GP08 panels share a single transparent source photograph.
+  const secondPanel = olive && model.id === "gp08"
+    ? img(model.imageInfo, "", { loading: "eager", decorativeClass: "gp08-exterior" })
+    : "";
+  const styles = [...shared.styles, shared.fitAssets["showroom-fit.css"], shared.modelStyle];
+  if (olive) styles.push(shared.oliveAssets["olive-shared.css"], shared.oliveAssets["olive-model.css"]);
   const contact = whatsappLink(ui.message({ name: model.name, price: model.prices.display }));
   const altLinks = alternates(model.id).map(([tag, href]) => `<link rel="alternate" hreflang="${tag}" href="${href}">`);
   const langSelector = renderLanguageSelector(model.id, lang);
@@ -873,7 +893,7 @@ function renderPage(model, lang, sources, catalog, shared, overrides, categories
   <meta property="og:image" content="${absolute(model.imageInfo.path)}">
   <meta property="og:image:alt" content="${escape(imageAlt)}">
   <script fetchpriority="high" src="${shared.menu}"></script>
-  ${[...shared.styles, shared.fitAssets["showroom-fit.css"], shared.modelStyle].map(href => `<link rel="stylesheet" href="${href}">`).join("\n  ")}
+  ${styles.map(href => `<link rel="stylesheet" href="${href}">`).join("\n  ")}
   <script defer src="${shared.updates}"></script>
   <script defer src="${shared.track}"></script>
   <script defer src="${shared.contact}"></script>
@@ -881,7 +901,7 @@ function renderPage(model, lang, sources, catalog, shared, overrides, categories
 ${renderSchema(model, copy, lang, words.title)}
   </script>
 </head>
-<body class="model-page" id="top">
+<body class="model-page" id="top"${olive ? ' data-theme="olive"' : ""}>
   <a class="skip" href="#main-content">${escape(words.skip)}</a>
   <header class="mast">
     <div class="wrap mast-inner">
@@ -905,8 +925,8 @@ ${renderSchema(model, copy, lang, words.title)}
           <p class="model-door-type">${escape(words[model.group])}</p>
           <h1 id="model-title">${renderModelHeading(copy.h1, model, lang, words.included)}</h1>
         </header>
-        <figure class="model-plate">
-          <div class="model-plate-image">${img(model.imageInfo, imageAlt, { sizes: panelSizes(model.imageInfo), loading: "eager", priority: "high", smaller: model.cardImage })}</div>${plateFact ? `
+        <figure class="model-plate"${plateAttributes}>
+          <div class="model-plate-image">${plateImage}${secondPanel}</div>${plateFact ? `
           <figcaption><span>${escape(plateFact.label)}</span><strong>${escape(plateFact.value)}</strong></figcaption>` : ""}
         </figure>
         <div class="model-buy">
@@ -1221,14 +1241,19 @@ async function renderHomePage(lang, catalog, sources, shared) {
   if (seen.size !== catalog.length) throw new Error(`${lang}: missing static catalogue specification sheets`);
   const fitSlot = /(<!-- Generated door fit guide by scripts\/generate-anzhe-lock-pages\.mjs -->)[\s\S]*?(<!-- End generated door fit guide -->)/g;
   if ([...withSpecs.matchAll(fitSlot)].length !== 1) throw new Error(`${lang}: expected one home door fit guide slot`);
-  const guide = renderDoorFitGuide(sources.showroomWords[lang], shared, { assetPrefix: ".." });
+  const guide = renderDoorFitGuide(sources.showroomWords[lang], shared, {
+    assetPrefix: "..", serviceHref: lang === "zh" ? "https://flashcast.com.my/zh/services/digital-lock" : undefined,
+  });
   const menuSlot = /(<!-- Generated language selector -->)[\s\S]*?(<!-- End generated language selector -->)/g;
   if ([...withSpecs.matchAll(menuSlot)].length !== 1) throw new Error(`${lang}: expected one home language selector slot`);
   const html = withSpecs.replace(fitSlot, (_, start, end) => `${start}\n  ${guide}\n  ${end}`)
     .replace(menuSlot, (_, start, end) => `${start}\n    ${renderLanguageSelector("", lang)}\n    ${end}`)
     .replace(/"\.\.\/(showroom-fit\.css|strings\.js)\?v=[a-f0-9]+"/g, (_, file) => `"..${shared.fitAssets[file]}"`)
     .replace(/"\.\.\/directory\.css\?v=[a-f0-9]+"/g, `"..${shared.directoryStyle}"`);
-  return { target, html };
+  if (lang !== "zh") return { target, html };
+  const oliveHome = renderOliveHome(html, catalog, sources)
+    .replace(/"\.\.\/olive\/(olive-(?:shared\.css|home\.css|directory\.js))(?:\?v=[a-f0-9]+)?"/g, (_, file) => `"..${shared.oliveAssets[file]}"`);
+  return { target, html: oliveHome };
 }
 
 async function syncOutputs(outputs, check) {
@@ -1286,7 +1311,13 @@ export async function generateAnzheLockPages({ check = false, copy } = {}) {
     await versionedAsset("/showroom-category.css", join(showroom, "showroom-category.css")),
   ];
   const directoryStyle = await versionedAsset("/directory.css", join(showroom, "directory.css"));
+  const oliveAssets = Object.fromEntries(await Promise.all(
+    ["olive-shared.css", "olive-model.css", "olive-home.css", "olive-directory.js"].map(async filename => [
+      filename, await versionedAsset("/olive/" + filename, join(showroom, "olive", filename)),
+    ]),
+  ));
   const shared = {
+    oliveAssets,
     menu: await versionedAsset("/showroom-menu.js", join(showroom, "showroom-menu.js")),
     updates: await versionedAsset("/showroom-updates.js", join(showroom, "showroom-updates.js")),
     contact: await versionedAsset("/contact-float.js", join(showroom, "contact-float.js")),
