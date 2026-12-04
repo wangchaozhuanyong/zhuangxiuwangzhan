@@ -214,3 +214,29 @@ body[data-theme="olive"] .site-footer .wrap { padding-inline-end: max(var(--gutt
 @media (max-width: 480px) {
   body[data-theme="olive"] .site-footer .wrap { flex-wrap: wrap; justify-content: flex-start; gap: 7px 18px; }
 }
+
+/* The fixed desktop contact entry fits inside the same gutter on every section. */
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
+  body[data-theme="olive"] {
+    --olive-contact-width: 54px;
+    --olive-contact-inset: 14px;
+    --gutter: clamp(calc(var(--olive-contact-width) + var(--olive-contact-inset) + 10px), 5.1vw, 92px);
+  }
+  body[data-theme="olive"] .ac-cover { --ac-pad: var(--gutter); }
+  body[data-theme="olive"] .site-footer .wrap { padding-inline-end: var(--gutter); }
+  body[data-theme="olive"] #quick-contact { inset-inline-end: var(--olive-contact-inset); }
+  body[data-theme="olive"] #quick-contact .fc-contact-entry {
+    box-sizing: border-box;
+    width: var(--olive-contact-width);
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 5px 2px;
+  }
+  body[data-theme="olive"] #quick-contact .fc-contact-entry__icon { width: 30px; height: 30px; }
+  body[data-theme="olive"] #quick-contact .fc-contact-entry__label {
+    font-size: 11px;
+    line-height: 1.25;
+    text-align: center;
+  }
+}

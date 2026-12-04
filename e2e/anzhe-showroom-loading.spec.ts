@@ -173,6 +173,43 @@ test("keeps contact available through the model index and footer, yielding to an
   await expect(contact).toBeVisible();
 });
 
+test.describe("desktop showroom contact clearance", () => {
+  test.use({ hasTouch: false, viewport: { width: 1440, height: 900 } });
+
+  test("keeps the contact launcher clear of the showcase and model text while scrolling", async ({ page }) => {
+    await serveShowroom(page);
+    const contact = page.getByRole("button", { name: "联系我们", exact: true });
+    const sections = [
+      { path: "/zh/", content: [".o-controls", ".ac-g13", ".dir-filterbar", ".olive-editions", ".faq-list", ".ct-office"] },
+      { path: "/zh/lock/gp08/", content: [".model-plate", ".model-overview-inner", ".spec-groups", ".fit-guide__head", "#faq .model-disclosures", ".model-peer-group"] },
+    ];
+    for (const width of [768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const { path, content } of sections) {
+        await page.goto(origin + path);
+        await expect(contact).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        const corner = (await contact.boundingBox())!;
+        for (const selector of content) {
+          const block = page.locator(selector).first();
+          await block.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+          const bounds = (await block.boundingBox())!;
+          const button = (await contact.boundingBox())!;
+          expect(bounds.x + bounds.width, width + "px " + path + " " + selector).toBeLessThanOrEqual(button.x - 8);
+          expect(button.x).toBe(corner.x);
+          expect(button.y).toBe(corner.y);
+        }
+      }
+    }
+
+    await contact.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#qc-options [data-qc=wa]")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(contact).toBeFocused();
+  });
+});
+
 for (const lang of ["zh", "en", "ms"]) {
   test(`opens the shared WeChat QR and copies the configured ID in the ${lang} showroom`, async ({ page }) => {
     await serveShowroom(page);
